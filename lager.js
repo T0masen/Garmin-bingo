@@ -59,6 +59,22 @@
   SupabaseLager.prototype.kryss = function (meg, pos) {
     return this.rpc('sb_kryss', { p_spiller_id: meg.spiller_id, p_token: meg.token, p_pos: pos });
   };
+  SupabaseLager.prototype.garminStart = function (meg) {
+    var url = this.url;
+    return this.rpc('sb_garmin_start', { p_spiller_id: meg.spiller_id, p_token: meg.token }).then(function (state) {
+      return url + '/functions/v1/garmin-callback?start=' + encodeURIComponent(state);
+    });
+  };
+  SupabaseLager.prototype.garminKobleFra = function (meg) {
+    return fetch(this.url + '/functions/v1/garmin-callback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ koble_fra: true, spiller_id: meg.spiller_id, token: meg.token })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (!res.ok) throw new Error(d.feil || ('Serverfeil (' + res.status + ')'));
+      });
+    }, function () { throw new Error('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); });
+  };
   SupabaseLager.prototype.forlat = function (meg) {
     return this.rpc('sb_slett_spiller', { p_spiller_id: meg.spiller_id, p_token: meg.token });
   };
@@ -186,12 +202,13 @@
       km: Math.round((steg * 0.00075 + ekstraKm) * 10) / 10
     };
   }
-  function botTur(t, naa, iso) {
+  function botTur(t, naa, iso, maks) {
     if (!R.kanKrysse(t.spill, naa)) return;
     t.spillere.forEach(function (sp) {
       if (!sp.bot) return;
-      for (var i = 0; i < 4; i++) {
-        var pos = R.billigsteIMonster(t, sp.id, naa);
+      for (var i = 0; i < (maks || 1); i++) {
+        // testspillerne bommer av og til på mønsteret, så du har en sjanse
+        var pos = Math.random() < 0.5 ? R.billigsteIMonster(t, sp.id, naa) : null;
         if (pos === null) {
           // tar en tilfeldig rute utenfor mønsteret av og til
           var mulige = t.ruter.filter(function (r) { return !R.kryssHindring(t, sp.id, r.pos, naa); });
@@ -244,7 +261,7 @@
         fyllBotData(t, naa, iso);
         // Bottene krysset i går ettermiddag, så kapp-låsene deres kan ha gått ut
         var iGaar = new Date(naa - 18 * 3600000).toISOString();
-        botTur(t, naa, iGaar);
+        botTur(t, naa, iGaar, 1);
         return svar;
       });
     });
@@ -257,7 +274,7 @@
       var naa = self.naa(), iso = self.iso();
       if (R.status(t.spill, naa) === 'ferdig') return;
       fyllBotData(t, naa, iso);
-      botTur(t, naa, iso);
+      botTur(t, naa, iso, timer >= 24 ? 2 : 1);
     });
   };
   DemoLager.prototype.nullstill = function () { localStorage.removeItem(DEMO_NOKKEL); return Promise.resolve(); };

@@ -69,6 +69,13 @@
     history.replaceState(null, '', location.pathname + '?' + params.toString());
   }
 
+  // Tilbake fra Garmin: ?garmin=ok|avbrutt|feil|utlopt – vis melding og fjern fra adresselinjen.
+  var garminSvar = params.get('garmin');
+  if (garminSvar) {
+    params.delete('garmin');
+    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params.toString() : ''));
+  }
+
   /* ---------- start ---------- */
   function visStart() {
     var idag = R.datoI(Date.now(), tz());
@@ -197,7 +204,7 @@
       h += '<form class="card" id="bli"><h2>Bli med</h2>' +
         '<p>Med i spillet nå: ' + t.spillere.map(function (p) { return esc(p.navn); }).join(', ') + '.</p>' +
         '<label for="f-navn">Ditt navn</label><input type="text" id="f-navn" maxlength="40" required>' + malFelt(8000, 150) +
-        '<p class="hint">' + (lager.demo ? 'Demo: lagres bare i denne nettleseren.' : 'Ved å bli med vises navnet ditt og tallene dine for de andre i dette spillet. Les <a href="privacy.html">personvernerklæringen</a>.') + '</p>' +
+        '<p class="hint">' + (lager.demo ? 'Demo: lagres bare i denne nettleseren.' : 'Du trenger en Garmin-klokke: tallene hentes fra Garmin Connect, og du kobler til etter at du har blitt med. Navnet ditt og tallene dine vises for de andre i dette spillet. Les <a href="privacy.html">personvernerklæringen</a>.') + '</p>' +
         '<div class="knapper"><button type="submit">Bli med</button></div></form>';
     }
     h += '<div class="card"><h2>Brettet</h2>' + brettHtml(null) + '</div>';
@@ -337,7 +344,9 @@
     }
     h += '</div>';
 
-    if (st !== 'ferdig' && st !== 'venter') h += registrerKort(sp);
+    if (!lager.demo && st !== 'ferdig') h += garminKort(sp);
+    // Manuell registrering finnes bare i demoen. I ekte spill kommer alle tall fra Garmin.
+    if (lager.demo && st !== 'ferdig' && st !== 'venter') h += registrerKort(sp);
     h += stillingKort() + mineDagerKort(sp) + loggKort() + megKort(sp, st);
     app.innerHTML = h;
     kobleHendelser(sp);
@@ -361,12 +370,26 @@
   }
   var sisteDato = null;
 
+  function garminKort(sp) {
+    if (sp.garmin) {
+      return '<div class="card"><h2>Garmin ✓</h2><p>Tallene dine hentes automatisk fra Garmin Connect. ' +
+        'De kommer når klokka synker med telefonen, som regel i løpet av noen minutter.</p>' +
+        '<div class="knapper"><button class="sekundar" id="g-fra">Koble fra Garmin</button></div></div>';
+    }
+    return '<div class="card viktig"><h2>Koble til Garmin</h2><p><b>Du må koble til Garmin for å få tall i spillet.</b> ' +
+      'Steg, intensitetsminutter og distanse hentes automatisk fra Garmin Connect.</p>' +
+      '<p class="hint">Garmin sender bare tall fra dagen du kobler til og framover, så koble til før spillet starter. ' +
+      'Du godkjenner på Garmin sin egen side, og vi får aldri passordet ditt. Les <a href="privacy.html">personvernerklæringen</a>.</p>' +
+      '<div class="knapper"><button id="g-til">Koble til Garmin</button></div></div>';
+  }
+
   function stillingKort() {
     var t = tilstand, rader = R.stilling(t);
     return '<div class="card"><h2>Stillingen</h2><div class="tabell"><table><tr><th></th><th>Spiller</th><th>Mønster</th><th>Ruter</th><th>Steg</th><th>Int.min</th><th>Km</th></tr>' +
       rader.map(function (r, i) {
         return '<tr><td>' + (i + 1) + '</td><td><span class="prikk" style="background:' + farge(r.spiller.id) + '">' + esc(initial(r.spiller.navn)) + '</span> ' + esc(r.spiller.navn) +
-          (meg && r.spiller.id === meg.spiller_id ? ' (deg)' : '') + (r.fullfort !== null ? ' 🏆' : '') + '</td>' +
+          (meg && r.spiller.id === meg.spiller_id ? ' (deg)' : '') + (r.fullfort !== null ? ' 🏆' : '') +
+          (!lager.demo && !r.spiller.garmin ? ' <span class="hint" title="Ikke koblet til Garmin">(uten Garmin)</span>' : '') + '</td>' +
           '<td>' + r.iMonster + '/' + r.avMonster + '</td><td>' + r.ruter + '</td><td>' + tall(r.totalt.steg) + '</td><td>' + tall(r.totalt.int) + '</td><td>' + tall(r.totalt.km, 1) + '</td></tr>';
       }).join('') + '</table></div>' +
       '<p class="hint">Steg, int.min og km er totalt i spillet. Fullfører ingen mønsteret, vinner den med flest ruter, og deretter den med mest ubrukt saldo.</p></div>';
@@ -393,7 +416,7 @@
     });
     t.dagsdata.forEach(function (d) {
       if (!d.oppdatert) return;
-      h.push({ t: Date.parse(d.oppdatert), tekst: esc(navnPa(d.spiller_id)) + ' registrerte tall for ' + esc(dagNavn(d.dato)) });
+      h.push({ t: Date.parse(d.oppdatert), tekst: esc(navnPa(d.spiller_id)) + (d.kilde === 'garmin' ? ' fikk nye tall fra Garmin for ' : ' registrerte tall for ') + esc(dagNavn(d.dato)) });
     });
     h.sort(function (a, b) { return b.t - a.t; });
     if (!h.length) return '';
@@ -456,6 +479,16 @@
         });
       };
     }
+    var gTil = document.getElementById('g-til');
+    if (gTil) gTil.onclick = function () {
+      gTil.disabled = true;
+      lager.garminStart(meg).then(function (url) { location.href = url; }).catch(visFeil);
+    };
+    var gFra = document.getElementById('g-fra');
+    if (gFra) gFra.onclick = function () {
+      gFra.disabled = true;
+      utfor(lager.garminKobleFra(meg), 'Garmin er koblet fra. Tallene du allerede har fått, blir liggende, men du får ikke nye før du kobler til igjen.');
+    };
     var mal = document.getElementById('mal');
     if (mal) mal.onsubmit = function (e) {
       e.preventDefault(); var m = lesMal();
@@ -484,6 +517,10 @@
 
   /* ---------- oppstart ---------- */
   if (!spillId) { visStart(); return; }
+  if (garminSvar === 'ok') melding = 'Garmin er koblet til! Nye tall kommer automatisk når klokka synker.';
+  else if (garminSvar === 'avbrutt') feil = 'Garmin ble ikke koblet til. Du kan prøve igjen når du vil.';
+  else if (garminSvar === 'utlopt') feil = 'Garmin-innloggingen tok for lang tid. Prøv igjen.';
+  else if (garminSvar) feil = 'Noe gikk galt med Garmin-tilkoblingen. Prøv igjen litt senere.';
   last();
   if (!lager.demo) {
     setInterval(function () {
