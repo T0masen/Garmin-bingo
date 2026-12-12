@@ -1,0 +1,76 @@
+/* Stegbingo – spillsiden. Bygger på style.css. */
+:root{--ok:#1f9d55;--varm:#e07b00;--rod:#c0392b;--linje:#e1e5ea;--svak:#eef3f8}
+.spill main{max-width:760px}
+.spill header{padding-top:24px}
+.spill h1{font-size:1.8rem;margin:.2em 0}
+.spill h2{font-size:1.2rem;margin:0 0 .6em}
+.card h2{margin-top:0}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
+input[type=text],input[type=number],input[type=date],select{width:100%;font:inherit;padding:9px 10px;border:1px solid #c9d1db;border-radius:8px;background:#fff}
+.rad2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rad3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.valg{display:flex;gap:8px;flex-wrap:wrap}
+.valg label{font-weight:400;display:flex;align-items:center;gap:6px;margin:4px 0;border:1px solid #c9d1db;border-radius:8px;padding:7px 12px;cursor:pointer;background:#fff}
+.valg input{margin:0}
+.sjekk{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.sjekk input{margin-top:5px}
+button,.knapp{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.sekundar,.knapp.sekundar{background:#e3edf5;color:var(--fg)}
+button.fare{background:#fbe9e7;color:var(--rod)}
+button:disabled{opacity:.5;cursor:default}
+.knapper{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{color:var(--muted);font-size:.9rem;margin:4px 0}
+.feil{background:#fdecea;color:#8a1f11;border-radius:8px;padding:10px 12px;margin:12px 0}
+.melding{background:#e8f6ee;color:#14532d;border-radius:8px;padding:10px 12px;margin:12px 0}
+.banner{background:#fff4e0;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:.95rem}
+.demo{background:#efe9fb}
+.vinner{background:#e8f6ee;font-weight:600;font-size:1.05rem}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:.95rem}
+.merke{display:inline-block;background:#e3edf5;border-radius:99px;padding:2px 10px;font-size:.85rem;color:var(--fg)}
+.lenke{display:flex;gap:8px;margin-top:6px}
+.lenke input{font-size:.85rem}
+
+/* kontoer */
+.kontoer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.konto{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:center}
+.konto b{display:block;font-size:1.45rem;line-height:1.2}
+.konto span{color:var(--muted);font-size:.85rem}
+
+/* brett */
+.brett{display:grid;gap:6px;margin:6px auto;max-width:520px}
+.rute{position:relative;aspect-ratio:1;border-radius:10px;background:var(--svak);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;font-size:.8rem;line-height:1.15;color:var(--fg);user-select:none}
+.rute .type{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.rute .verdi{font-weight:700;font-size:1.05rem}
+.n5 .rute .verdi{font-size:.9rem}
+.n3 .rute .verdi{font-size:1.25rem}
+.rute.monster{border-color:var(--varm);background:#fff6ea}
+.rute.kan{box-shadow:inset 0 0 0 2px rgba(31,157,85,.45)}
+.rute.min{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rute.min .type{color:#dbeefa}
+.rute.valgt{outline:3px solid var(--fg);outline-offset:1px}
+.rute .kapp{position:absolute;top:3px;right:5px;font-size:.8rem}
+.rute .andre{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
+.prikk{display:inline-flex;width:16px;height:16px;border-radius:50%;color:#fff;font-size:.6rem;font-weight:700;align-items:center;justify-content:center;border:1px solid #fff}
+.forklaring{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin-top:8px;justify-content:center}
+.forklaring i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.detalj{margin-top:12px;background:var(--svak);border-radius:10px;padding:12px 14px}
+
+/* tabeller og logg */
+.tabell{overflow-x:auto}
+.tabell table{font-size:.92rem}
+.tabell td,.tabell th{padding:6px 8px;white-space:nowrap}
+.logg{list-style:none;padding:0;margin:0;font-size:.92rem}
+.logg li{padding:6px 0;border-bottom:1px solid var(--linje)}
+.logg time{color:var(--muted);font-size:.85rem;margin-right:6px}
+details summary{cursor:pointer;font-weight:600}
+
+@media (max-width:520px){
+  .rad3{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .card{padding:16px}
+  .rute{font-size:.7rem;padding:2px}
+  .n5 .rute .verdi{font-size:.75rem}
+  .n5 .rute .type{font-size:.55rem}
+  .rute .verdi{font-size:.9rem}
+}
+.rute.min.monster{border-color:var(--varm)}
+.rad2{align-items:end}
