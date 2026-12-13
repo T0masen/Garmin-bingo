@@ -26,12 +26,23 @@
 <tr><td>Daily totals of steps, intensity minutes (moderate and vigorous) and distance</td><td>Garmin Connect, when you connect your account (via the Garmin Health API)</td></tr>
 <tr><td>Basic activity summaries (activity type, date, duration, distance)</td><td>Garmin Connect, if you connect your account</td></tr>
 <tr><td>A Garmin user ID and access token that let us receive your data</td><td>Garmin, when you approve the connection</td></tr>
+<tr><td>Daily totals of steps and distance, and time in moderate and vigorous activity zones (used to calculate intensity minutes)</td><td>Polar Flow, when you connect your Polar account (via the Polar AccessLink API)</td></tr>
+<tr><td>A Polar user ID and access token that let us receive your data</td><td>Polar, when you approve the connection</td></tr>
+<tr><td>Daily totals of steps, distance and Active Zone Minutes / active minutes</td><td>Google Health (Fitbit, Pixel Watch, and watches synced to the Google Health app), when you connect your Google account</td></tr>
+<tr><td>A Google Health user ID and access/refresh token that let us receive your data</td><td>Google, when you approve the connection</td></tr>
 <tr><td>Game data: which games you join, your chosen level, and which squares you claim</td><td>You</td></tr>
 </table>
-<p>We do <strong>not</strong> collect heart rate, sleep, location/GPS tracks, body measurements, health conditions or any other Garmin data beyond the items listed above. We never receive your Garmin password.</p>
+<p>We do <strong>not</strong> collect heart rate, sleep, location/GPS tracks, body measurements, health conditions or any other Garmin, Polar or Google data beyond the items listed above. We never receive your Garmin, Polar or Google password. Steps entered manually in a watch app are not counted.</p>
 
-<h2>3. How we receive Garmin data</h2>
-<p>When you connect your Garmin account, you approve access on Garmin's own website. After that, Garmin sends new daily summaries to our server automatically (push notifications). We only receive data from the day you connect onward. You can disconnect at any time (see section 8).</p>
+<h2>3. How we receive watch data</h2>
+<p>You connect one watch account (Garmin, Polar or Google Health) and approve access on the provider's own website.</p>
+<ul>
+<li><strong>Garmin:</strong> Garmin sends new daily summaries to our server automatically (push notifications). We only receive data from the day you connect onward.</li>
+<li><strong>Polar:</strong> Polar notifies our server when new daily activity is available, and our server then fetches the daily totals. When you connect, we also fetch the days of your active games that have already passed.</li>
+<li><strong>Google Health:</strong> our server fetches the daily totals regularly (about every 20 minutes) and when you connect, for the days of your active games.</li>
+</ul>
+<p>Stegbingo's use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<p>You can disconnect at any time (see section 8).</p>
 
 <h2>4. Why we use the data</h2>
 <ul>
@@ -46,26 +57,28 @@
 <p>Other players in the same game can see your display name, your daily totals of steps, intensity minutes and distance during the game, and the squares you claim. Players in other games cannot see your data.</p>
 <p>We do <strong>not</strong> sell your data, and we do not share it with any third party for their own use. The only parties that process data are these technical providers, which host the service on our behalf and only as needed to run it:</p>
 <ul>
-<li><strong>Supabase Inc.</strong>: database and server functions, including Garmin data. Data is stored on servers in Frankfurt, Germany (EU).</li>
-<li><strong>GitHub Inc.</strong>: hosts the website files (GitHub Pages). GitHub does not receive Garmin data.</li>
+<li><strong>Supabase Inc.</strong>: database and server functions, including watch data from Garmin, Polar and Google. Data is stored on servers in Frankfurt, Germany (EU).</li>
+<li><strong>GitHub Inc.</strong>: hosts the website files (GitHub Pages). GitHub does not receive watch data.</li>
 </ul>
-<p><strong>AI:</strong> No AI systems process Garmin data or other player data in the service. Garmin data and anything derived from it are never used to train, evaluate or improve AI models.</p>
+<p><strong>AI:</strong> No AI systems process watch data (from Garmin, Polar or Google) or other player data in the service. Watch data and anything derived from it are never used to train, evaluate or improve AI models.</p>
 
 <h2>6. Storage and security</h2>
-<p>Data is stored in a database at a hosting provider, protected by access control and encrypted connections (HTTPS). Access tokens from Garmin are stored securely and used only to receive your data.</p>
+<p>Data is stored in a database at a hosting provider, protected by access control and encrypted connections (HTTPS). Access tokens from Garmin, Polar and Google are stored securely and used only to receive your data.</p>
 
 <h2>7. How long we keep data</h2>
 <ul>
 <li>Activity data (daily totals and activity summaries) is kept while you are part of an active game and for up to 90 days after the game ends, so players can see results.</li>
 <li>Your player profile (display name and goals) is deleted together with the game, at the latest 90 days after the game ends, or right away if you leave the game.</li>
-<li>When you disconnect Garmin or leave a game, we stop receiving data and delete your Garmin tokens and activity data within 30 days.</li>
+<li>When you disconnect your watch account or leave a game, we stop receiving data and delete your tokens and activity data within 30 days.</li>
 </ul>
 
 <h2>8. Your rights and choices</h2>
 <ul>
 <li><strong>Disconnect Garmin:</strong> in the game, or in Garmin Connect under Settings → Connected Apps. When Garmin tells us you disconnected, we stop receiving data.</li>
+<li><strong>Disconnect Polar:</strong> in the game, or in your Polar Flow account settings (flow.polar.com). Disconnecting in the game also removes our access at Polar.</li>
+<li><strong>Disconnect Google:</strong> in the game, or remove Stegbingo at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</li>
 <li><strong>Delete your data:</strong> use «Meld meg ut og slett mine data» in the game to delete your data in that game right away, or email <a href="mailto:t0masen@hotmail.com">t0masen@hotmail.com</a> and we will delete your account and all related data within 30 days.</li>
-<li>You also have the right to access, correct, export (receive a copy of) your data, and to object to or restrict its processing. Email us to use these rights. You can withdraw your consent at any time by disconnecting Garmin or leaving the game.</li>
+<li>You also have the right to access, correct, export (receive a copy of) your data, and to object to or restrict its processing. Email us to use these rights. You can withdraw your consent at any time by disconnecting your watch account or leaving the game.</li>
 <li>You can complain to the Norwegian Data Protection Authority (Datatilsynet), <a href="https://www.datatilsynet.no">datatilsynet.no</a>.</li>
 </ul>
 
@@ -75,8 +88,8 @@
 <h2>10. Changes</h2>
 <p>If we change this policy, we will update the date at the top of this page, and tell players about important changes.</p>
 
-<h2>11. Garmin</h2>
-<p>Stegbingo is not affiliated with, endorsed by or sponsored by Garmin Ltd. or its subsidiaries. Garmin and Garmin Connect are trademarks of Garmin Ltd. or its subsidiaries. Garmin's own handling of your data is described in Garmin's privacy policy.</p>
+<h2>11. Garmin, Polar and Google</h2>
+<p>Stegbingo is not affiliated with, endorsed by or sponsored by Garmin Ltd., Polar Electro Oy or Google LLC. Garmin and Garmin Connect are trademarks of Garmin Ltd. or its subsidiaries. Polar and Polar Flow are trademarks of Polar Electro Oy. Fitbit and Google Health are trademarks of Google LLC. Each provider's own handling of your data is described in its privacy policy.</p>
 
 <h2>Contact</h2>
 <p>Questions about privacy: <a href="mailto:t0masen@hotmail.com">t0masen@hotmail.com</a></p>

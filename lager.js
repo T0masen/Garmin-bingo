@@ -59,24 +59,34 @@
   SupabaseLager.prototype.kryss = function (meg, pos) {
     return this.rpc('sb_kryss', { p_spiller_id: meg.spiller_id, p_token: meg.token, p_pos: pos });
   };
-  SupabaseLager.prototype.garminStart = function (meg) {
+  // Klokke-kilder (garmin, polar, fitbit). Hver kilde har RPC-en sb_<kilde>_start og Edge Function <kilde>-callback.
+  SupabaseLager.prototype.kildeStart = function (kilde, meg) {
     var url = this.url;
-    return this.rpc('sb_garmin_start', { p_spiller_id: meg.spiller_id, p_token: meg.token }).then(function (state) {
-      return url + '/functions/v1/garmin-callback?start=' + encodeURIComponent(state);
+    return this.rpc('sb_' + kilde + '_start', { p_spiller_id: meg.spiller_id, p_token: meg.token }).then(function (state) {
+      return url + '/functions/v1/' + kilde + '-callback?start=' + encodeURIComponent(state);
     });
   };
-  SupabaseLager.prototype.garminKobleFra = function (meg) {
-    return fetch(this.url + '/functions/v1/garmin-callback', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ koble_fra: true, spiller_id: meg.spiller_id, token: meg.token })
+  SupabaseLager.prototype.kildePost = function (kilde, meg, ekstra) {
+    var body = { spiller_id: meg.spiller_id, token: meg.token };
+    Object.keys(ekstra).forEach(function (k) { body[k] = ekstra[k]; });
+    return fetch(this.url + '/functions/v1/' + kilde + '-callback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (d) {
         if (!res.ok) throw new Error(d.feil || ('Serverfeil (' + res.status + ')'));
+        return d;
       });
     }, function () { throw new Error('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); });
   };
-  SupabaseLager.prototype.forlat = function (meg) {
-    return this.rpc('sb_slett_spiller', { p_spiller_id: meg.spiller_id, p_token: meg.token });
+  SupabaseLager.prototype.kildeKobleFra = function (kilde, meg) { return this.kildePost(kilde, meg, { koble_fra: true }); };
+  SupabaseLager.prototype.kildeOppdater = function (kilde, meg) { return this.kildePost(kilde, meg, { oppdater: true }); };
+  SupabaseLager.prototype.garminStart = function (meg) { return this.kildeStart('garmin', meg); };
+  SupabaseLager.prototype.garminKobleFra = function (meg) { return this.kildeKobleFra('garmin', meg); };
+  // Melder spilleren ut. Kobler først fra klokka (hvis noen), så nøklene hos Garmin/Polar/Google slettes med en gang.
+  SupabaseLager.prototype.forlat = function (meg, kilde) {
+    var self = this;
+    var fra = kilde ? this.kildeKobleFra(kilde, meg).catch(function () { /* slettes uansett av oppryddingen */ }) : Promise.resolve();
+    return fra.then(function () { return self.rpc('sb_slett_spiller', { p_spiller_id: meg.spiller_id, p_token: meg.token }); });
   };
 
   /* ================= Demo (bare i denne nettleseren) ================= */
@@ -107,8 +117,8 @@
     return sp;
   }
   function sjekkMal(stegmal, intmal) {
-    if (!(stegmal >= 1000 && stegmal <= 50000)) throw new Error('Stegmålet må være mellom 1 000 og 50 000.');
-    if (!(intmal >= 10 && intmal <= 2000)) throw new Error('Ukemålet for intensitetsminutter må være mellom 10 og 2 000.');
+    if (!(stegmal >= 4000 && stegmal <= 50000)) throw new Error('Stegmålet må være mellom 4 000 og 50 000.');
+    if (!(intmal >= 60 && intmal <= 2000)) throw new Error('Ukemålet for intensitetsminutter må være mellom 60 og 2 000.');
   }
 
   DemoLager.prototype.opprettSpill = function (spill, ruter, vert) {
