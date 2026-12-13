@@ -4,5 +4,6 @@
    Står feltene tomme, kan siden bare kjøre demo med testspillere. */
 window.STEGBINGO_CONFIG = {
   supabaseUrl: 'https://ipvcluazuwtzipqvgxzi.supabase.co',      // f.eks. 'https://abcdefghijkl.supabase.co'
-  supabaseNokkel: 'sb_publishable_i8AaKvaY2AadIM2vHmLoyA_cdf08kPU'    // «Publishable key» (sb_publishable_...) eller eldre «anon public»-nøkkel
+  supabaseNokkel: 'sb_publishable_i8AaKvaY2AadIM2vHmLoyA_cdf08kPU',    // «Publishable key» (sb_publishable_...) eller eldre «anon public»-nøkkel
+  kilder: ['garmin', 'polar', 'fitbit']
 };
