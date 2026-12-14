@@ -437,15 +437,30 @@
       if (r.kapp && !forsteKapp[r.pos]) { forsteKapp[r.pos] = 1; tekst += t.spill.kapplaas ? ' og låste en kapp-rute ⚡' : ' (kapp-rute) ⚡'; }
       h.push({ t: Date.parse(a.tid), tekst: tekst });
     });
+    // Synk: bare siste gang per spiller, ikke én linje per oppdatering.
+    var sist = {};
     t.dagsdata.forEach(function (d) {
       if (!d.oppdatert) return;
-      h.push({ t: Date.parse(d.oppdatert), tekst: esc(navnPa(d.spiller_id)) + (KILDER[d.kilde] ? ' fikk nye tall fra ' + esc(kildeNavn(d.kilde)) + ' for ' : ' registrerte tall for ') + esc(dagNavn(d.dato)) });
+      var ms = Date.parse(d.oppdatert);
+      if (!sist[d.spiller_id] || ms > sist[d.spiller_id].t) sist[d.spiller_id] = { t: ms, kilde: d.kilde };
     });
+    var synk = Object.keys(sist).map(function (id) { return { id: id, t: sist[id].t, kilde: sist[id].kilde }; })
+      .sort(function (a, b) { return b.t - a.t; });
     h.sort(function (a, b) { return b.t - a.t; });
-    if (!h.length) return '';
-    return '<div class="card"><h2>Logg</h2><ul class="logg">' + h.slice(0, 30).map(function (x) {
-      return '<li><time>' + esc(tid(x.t, true)) + '</time>' + x.tekst + '</li>';
-    }).join('') + '</ul></div>';
+    if (!h.length && !synk.length) return '';
+    var html = '<div class="card"><h2>Logg</h2>';
+    if (synk.length) {
+      html += '<h3>Sist synket</h3><ul class="logg">' + synk.map(function (x) {
+        return '<li><time>' + esc(tid(x.t, true)) + '</time>' + esc(navnPa(x.id)) +
+          (KILDER[x.kilde] ? ' (' + esc(kildeNavn(x.kilde)) + ')' : ' (registrert selv)') + '</li>';
+      }).join('') + '</ul>';
+    }
+    if (h.length) {
+      html += (synk.length ? '<h3>Hendelser</h3>' : '') + '<ul class="logg">' + h.slice(0, 30).map(function (x) {
+        return '<li><time>' + esc(tid(x.t, true)) + '</time>' + x.tekst + '</li>';
+      }).join('') + '</ul>';
+    }
+    return html + '</div>';
   }
 
   function megKort(sp, st) {
